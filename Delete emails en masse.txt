@@ -1,0 +1,27 @@
+Delete emails en masse
+
+
+New-ComplianceSearch -Name "DeleteAccidentalEmail2" -ExchangeLocation All -ContentMatchQuery 'subject:"Recap for "Bid & Manpower Meeting""'
+
+New-ComplianceSearch -Name "DeleteAccidentalEmail3" -ExchangeLocation All -ContentMatchQuery 'from:no-reply@fathom.video AND received:12/12/2025'
+
+Start-ComplianceSearch -Identity "DeleteAccidentalEmail3"
+
+Get-ComplianceSearch "DeleteAccidentalEmail3"
+
+New-ComplianceSearchAction -SearchName "DeleteAccidentalEmail2" -Purge -PurgeType SoftDelete
+
+Get-ComplianceSearch -Identity "DeleteAccidentalEmail3" | FL Status,Items,Size
+
+
+
+
+New-ComplianceSearch -Name "DeleteAccidentalEmail4" -ExchangeLocation All -ContentMatchQuery 'from:no-reply@fathom.video AND received:12/12/2025'
+
+Start-ComplianceSearch -Identity "DeleteAccidentalEmail4"
+
+Get-ComplianceSearch -Identity "DeleteAccidentalEmail4" | FL Status,Items
+
+New-ComplianceSearchAction -SearchName "DeleteAccidentalEmail4" -Purge -PurgeType SoftDelete
+
+Get-ComplianceSearch -Identity "DeleteAccidentalEmail4" | FL ResultDetails

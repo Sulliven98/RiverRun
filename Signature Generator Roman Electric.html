@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Roman Electric - Email Signature Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #3b5998;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .radio-group {
+            display: flex;
+            gap: 30px;
+            margin-top: 8px;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .radio-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .radio-option label {
+            margin: 0;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        button {
+            background-color: #3b5998;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #2d4373;
+        }
+        #preview {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        #preview h3 {
+            margin-top: 0;
+            color: #3b5998;
+        }
+        .signature-preview {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        #htmlCode {
+            width: 100%;
+            height: 200px;
+            font-family: monospace;
+            font-size: 12px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f5f5f5;
+        }
+        .copy-button {
+            background-color: #28a745;
+            margin-top: 10px;
+        }
+        .copy-button:hover {
+            background-color: #218838;
+        }
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e7f3ff;
+            border-left: 4px solid #3b5998;
+            border-radius: 4px;
+        }
+        .instructions h4 {
+            margin-top: 0;
+            color: #3b5998;
+        }
+        .instructions ol {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Roman Electric Email Signature Generator</h1>
+        <p class="subtitle">Fill in your information below to generate your email signature</p>
+
+        <form id="signatureForm">
+            <div class="form-group">
+                <label>Department *</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="deptElectric" name="department" value="electric" checked>
+                        <label for="deptElectric">Electric</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="deptPlumbing" name="department" value="plumbing">
+                        <label for="deptPlumbing">Plumbing</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="deptTechNet" name="department" value="technet">
+                        <label for="deptTechNet">TechNet</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" placeholder="e.g., James Wilson" required>
+            </div>
+
+            <div class="form-group">
+                <label for="title">Job Title *</label>
+                <input type="text" id="title" placeholder="e.g., Marketing Specialist" required>
+            </div>
+
+            <div class="form-group">
+                <label for="office">Office Phone *</label>
+                <input type="tel" id="office" value="414.771.5400" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cell">Cell Phone (optional)</label>
+                <input type="tel" id="cell" placeholder="e.g., 414.335.4442">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" placeholder="e.g., yourname@romanelectric.com" required>
+            </div>
+
+            <button type="submit">Generate Signature</button>
+        </form>
+
+        <div id="preview" style="display: none;">
+            <h3>Preview:</h3>
+            <div class="signature-preview" id="signaturePreview"></div>
+
+            <h3>HTML Code (Copy this into Outlook):</h3>
+            <textarea id="htmlCode" readonly></textarea>
+            <button class="copy-button" onclick="copyToClipboard()">Copy HTML Code</button>
+
+            <div class="instructions">
+                <h4>How to Install in Outlook:</h4>
+                <ol>
+                    <li>Click "Copy HTML Code" button above</li>
+                    <li>Open Outlook → File → Options → Mail → Signatures</li>
+                    <li>Click "New" to create a signature or select existing</li>
+                    <li>In the editor, paste the HTML (Ctrl+V)</li>
+                    <li>Click OK to save</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Logo URLs by department
+        const logos = {
+            electric: 'https://drive.google.com/thumbnail?id=1x0QXtSOxay4DY-Syawz7yuS60OZ7TkPA',
+            plumbing: 'https://drive.google.com/thumbnail?id=1pZDYlpCzlDt897gP4EkolEBzzcDgJ5Hn',
+            technet: 'https://drive.google.com/thumbnail?id=1FUARr3kzU7gQq9MH1NkcRnoMu2ODdU_h'
+        };
+
+        document.getElementById('signatureForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            generateSignature();
+        });
+
+        function generateSignature() {
+            const name = document.getElementById('name').value;
+            const title = document.getElementById('title').value;
+            const office = document.getElementById('office').value;
+            const cell = document.getElementById('cell').value;
+            const email = document.getElementById('email').value;
+            
+            // Get selected department
+            const department = document.querySelector('input[name="department"]:checked').value;
+            const logoUrl = logos[department];
+
+            // Build phone line
+            let phoneLine = `<strong>Office:</strong> ${office}`;
+            if (cell) {
+                phoneLine += ` | <strong>Cell:</strong> ${cell}`;
+            }
+
+            const signatureHTML = `<table cellpadding="0" cellspacing="0" border="0" style="font-family: Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #000000; max-width: 650px;">
+    <tr>
+        <td style="padding-right: 15px; vertical-align: top; width: 185px;">
+            <img src="${logoUrl}" 
+                 width="165" 
+                 height="165" 
+                 style="width: 165px; height: 165px; max-width: 165px; max-height: 165px; display: block; border: 0;" 
+                 alt="Roman Electric Logo" />
+        </td>
+        <td style="padding-left: 15px; vertical-align: top; border-left: 1px solid #cccccc;">
+            <div style="padding-left: 15px;">
+                <div style="font-size: 20px; font-weight: bold; color: #3b5998; margin-bottom: 2px;">${name}</div>
+                <div style="font-size: 14px; font-weight: bold; color: #000000; margin-bottom: 10px;">${title} | Roman Electric Co., Inc.</div>
+                
+                <div style="font-size: 13px; color: #000000; margin-bottom: 2px;">
+                    ${phoneLine}
+                </div>
+                <div style="font-size: 13px; color: #000000; margin-bottom: 2px;">
+                    <strong>Email:</strong> <a href="mailto:${email}" style="color: #0066cc; text-decoration: none;">${email}</a> | <strong>Website:</strong> <a href="https://www.romanelectric.com" style="color: #0066cc; text-decoration: none;">www.romanelectric.com</a>
+                </div>
+                <div style="font-size: 13px; color: #000000;">
+                    <strong>Address:</strong> 2222 S. 114<sup>th</sup> St., West Allis, WI 53227
+                </div>
+            </div>
+        </td>
+    </tr>
+</table>`;
+
+            // Show preview
+            document.getElementById('signaturePreview').innerHTML = signatureHTML;
+            document.getElementById('htmlCode').value = signatureHTML;
+            document.getElementById('preview').style.display = 'block';
+
+            // Scroll to preview
+            document.getElementById('preview').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyToClipboard() {
+            const htmlCode = document.getElementById('htmlCode');
+            htmlCode.select();
+            document.execCommand('copy');
+            
+            // Visual feedback
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = 'Copied!';
+            button.style.backgroundColor = '#218838';
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.backgroundColor = '#28a745';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
