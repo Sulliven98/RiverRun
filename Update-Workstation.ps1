@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Applies power settings, installs all Windows and driver updates, then asks to reboot.
+    Applies power and screen lock settings, installs all Windows and driver updates, then asks to reboot.
 .PARAMETER UseManagedSource
     Use the machine's configured update source (e.g. WSUS) instead of Microsoft Update.
 .PARAMETER MaxPasses
@@ -45,6 +45,15 @@ try {
     foreach ($name in $settings.Keys) {
         powercfg.exe /change $name $settings[$name]
         if ($LASTEXITCODE -ne 0) { Write-Warning "Could not set $name" }
+    }
+
+    # Lock the workstation after 1 hour without keyboard or mouse input
+    $policyKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+    $lockSeconds = 3600
+    $current = (Get-ItemProperty -Path $policyKey).InactivityTimeoutSecs
+    if ($current -ne $lockSeconds) {
+        New-ItemProperty -Path $policyKey -Name 'InactivityTimeoutSecs' -PropertyType DWord -Value $lockSeconds -Force | Out-Null
+        $rebootNeeded = $true    # takes effect after a restart
     }
 
     # ---------- 2. Windows and driver updates ----------
@@ -144,7 +153,7 @@ if ($rebootNeeded) {
     $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
     $answer = [System.Windows.Forms.MessageBox]::Show(
         $owner,
-        "Updates have been installed and a restart is required.`n`nSave your work, then click Yes to restart. Click No to restart later.",
+        "A restart is required to finish applying updates or settings.`n`nSave your work, then click Yes to restart. Click No to restart later.",
         'Restart required',
         [System.Windows.Forms.MessageBoxButtons]::YesNo,
         [System.Windows.Forms.MessageBoxIcon]::Question,
@@ -154,10 +163,10 @@ if ($rebootNeeded) {
 
     if ($answer -eq [System.Windows.Forms.DialogResult]::Yes) {
         Write-Host "Restarting in 60 seconds. Run 'shutdown /a' to cancel."
-        shutdown.exe /r /t 60 /c "Restarting to finish installing updates. Please save your work."
+        shutdown.exe /r /t 60 /c "Restarting to finish applying changes. Please save your work."
     }
     else {
-        Write-Host "Restart postponed. Please restart soon to finish the updates." -ForegroundColor Yellow
+        Write-Host "Restart postponed. Please restart soon to finish applying changes." -ForegroundColor Yellow
     }
 }
 elseif (-not $hadError) {
